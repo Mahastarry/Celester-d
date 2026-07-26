@@ -1,0 +1,6 @@
+{
+  "name": "Celesté R&D",
+  "description": "A premium Research Collaboration Platform where researchers can publish research projects, recruit collaborators, manage research teams, track progress, communicate, and collect payments.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

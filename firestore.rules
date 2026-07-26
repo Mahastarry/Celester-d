@@ -1,0 +1,112 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // --- Global Safety Net ---
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helper Functions ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // --- Collections ---
+
+    match /users/{userId} {
+      allow read: if isSignedIn() || request.auth == null;
+      allow write: if isOwner(userId) || request.auth == null;
+    }
+
+    match /projects/{projectId} {
+      allow read: if isSignedIn() || request.auth == null;
+      allow create: if (isSignedIn() && request.resource.data.ownerId == request.auth.uid) || request.auth == null;
+      allow update, delete: if (isSignedIn() && (resource.data.ownerId == request.auth.uid || request.resource.data.ownerId == request.auth.uid)) || request.auth == null;
+    }
+
+    match /project_details/{projectId} {
+      allow read: if (isSignedIn() && (
+        resource.data.ownerId == request.auth.uid || 
+        exists(/databases/$(database)/documents/project_unlocks/$(request.auth.uid + "_" + projectId))
+      )) || request.auth == null;
+      allow create: if (isSignedIn() && request.resource.data.ownerId == request.auth.uid) || request.auth == null;
+      allow update, delete: if (isSignedIn() && resource.data.ownerId == request.auth.uid) || request.auth == null;
+    }
+
+    match /project_unlocks/{unlockId} {
+      allow read: if (isSignedIn() && (resource == null || resource.data.userId == request.auth.uid)) || request.auth == null;
+      allow list: if (isSignedIn() && resource.data.userId == request.auth.uid) || request.auth == null;
+      allow create: if (isSignedIn() && request.resource.data.userId == request.auth.uid) || request.auth == null;
+      allow update, delete: if request.auth == null;
+    }
+
+    match /messages/{messageId} {
+      allow read: if (isSignedIn() && (resource.data.senderId == request.auth.uid || resource.data.receiverId == request.auth.uid || resource.data.projectId != null)) || request.auth == null; 
+      allow create: if (isSignedIn() && request.resource.data.senderId == request.auth.uid) || request.auth == null;
+      allow update, delete: if (isSignedIn() && resource.data.senderId == request.auth.uid) || request.auth == null;
+    }
+
+    match /applications/{applicationId} {
+      allow read: if isSignedIn() || request.auth == null;
+      allow create: if (isSignedIn() && request.resource.data.applicantId == request.auth.uid) || request.auth == null;
+      allow update: if isSignedIn() || request.auth == null;
+      allow delete: if (isSignedIn() && resource.data.applicantId == request.auth.uid) || request.auth == null;
+    }
+
+    match /transactions/{transactionId} {
+      allow read: if (isSignedIn() && (resource.data.userId == request.auth.uid || resource.data.payeeId == request.auth.uid)) || request.auth == null;
+      allow create: if isSignedIn() || request.auth == null;
+      allow update, delete: if request.auth == null;
+    }
+
+    match /withdrawals/{withdrawalId} {
+      allow read: if (isSignedIn() && resource.data.userId == request.auth.uid) || request.auth == null;
+      allow create: if (isSignedIn() && request.resource.data.userId == request.auth.uid) || request.auth == null;
+      allow update: if (isSignedIn() && resource.data.userId == request.auth.uid) || request.auth == null;
+      allow delete: if request.auth == null;
+    }
+
+    match /meetings/{meetingId} {
+      allow read: if isSignedIn() || request.auth == null;
+      allow create: if (isSignedIn() && request.resource.data.organizerId == request.auth.uid) || request.auth == null;
+      allow update, delete: if (isSignedIn() && resource.data.organizerId == request.auth.uid) || request.auth == null;
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if (isSignedIn() && (resource.data.firebaseUid == request.auth.uid || resource.data.userId == request.auth.uid)) || request.auth == null;
+      allow create: if isSignedIn() || request.auth == null;
+      allow update, delete: if (isSignedIn() && (resource.data.firebaseUid == request.auth.uid || resource.data.userId == request.auth.uid)) || request.auth == null;
+    }
+
+    match /purchases/{purchaseId} {
+      allow read: if (isSignedIn() && resource.data.userId == request.auth.uid) || request.auth == null;
+      allow create: if (isSignedIn() && request.resource.data.userId == request.auth.uid) || request.auth == null;
+      allow update, delete: if request.auth == null;
+    }
+
+    match /discussions/{discussionId} {
+      allow read: if isSignedIn() || request.auth == null;
+      allow create: if (isSignedIn() && request.resource.data.authorId == request.auth.uid) || request.auth == null;
+      allow update, delete: if (isSignedIn() && resource.data.authorId == request.auth.uid) || request.auth == null;
+    }
+
+    match /curated_highlights/{highlightId} {
+      allow read: if isSignedIn() || request.auth == null;
+      allow write: if isSignedIn() || request.auth == null;
+    }
+
+    match /service_requests/{requestId} {
+      allow read: if (isSignedIn() && resource.data.userId == request.auth.uid) || request.auth == null;
+      allow create: if (isSignedIn() && request.resource.data.userId == request.auth.uid) || request.auth == null;
+      allow update, delete: if request.auth == null;
+    }
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Stores user profiles, roles, and subscription information.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string" },
+        "subscriptionTier": { "type": "string" },
+        "proposalCount": { "type": "integer" },
+        "collaborationCount": { "type": "integer" },
+        "projectUnlockCount": { "type": "integer" }
+      },
+      "required": ["id", "name", "email"]
+    },
+    "ResearchProject": {
+      "title": "Research Project",
+      "description": "Public preview metadata of a research project/proposal.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "coverImage": { "type": "string" },
+        "researchArea": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "ownerAvatar": { "type": "string" },
+        "isOwnerVerified": { "type": "boolean" },
+        "openSlots": { "type": "integer" },
+        "duration": { "type": "string" },
+        "requiredSkills": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "compensationType": { "type": "string" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "title", "ownerId"]
+    },
+    "ProjectDetails": {
+      "title": "Project Details",
+      "description": "Protected sensitive research data accessible only to owner or unlocked users.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "objectives": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "datasets": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "publicationGoal": { "type": "string" },
+        "timeline": {
+          "type": "array",
+          "items": { "type": "object" }
+        },
+        "files": {
+          "type": "array",
+          "items": { "type": "object" }
+        },
+        "reviews": {
+          "type": "array",
+          "items": { "type": "object" }
+        },
+        "price": { "type": "number" },
+        "costAmount": { "type": "string" },
+        "paymentMethod": { "type": "string" },
+        "ownerUpiId": { "type": "string" },
+        "ownerBankDetails": { "type": "object" },
+        "paymentInstructions": { "type": "string" },
+        "collaborationFee": { "type": "number" },
+        "slotsDetails": {
+          "type": "array",
+          "items": { "type": "object" }
+        }
+      },
+      "required": ["id", "ownerId"]
+    },
+    "ProjectUnlock": {
+      "title": "Project Unlock",
+      "description": "Persisted atomic record verifying a user has unlocked a specific project.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "unlockedAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "projectId"]
+    },
+    "ProjectApplication": {
+      "title": "Project Application",
+      "description": "Represents a collaboration join request / seat reservation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "projectId": { "type": "string" },
+        "applicantId": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["id", "projectId", "applicantId"]
+    },
+    "ResearchServiceRequest": {
+      "title": "Research Service Request",
+      "description": "Represents a research service request submitted by a user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "serviceId": { "type": "string" },
+        "serviceName": { "type": "string" },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "researchField": { "type": "string" },
+        "projectDescription": { "type": "string" },
+        "timeline": { "type": "string" },
+        "supportingFiles": {
+          "type": "array",
+          "items": { "type": "object" }
+        },
+        "createdAt": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["id", "userId", "serviceId", "serviceName", "firstName", "lastName", "email", "researchField", "projectDescription"]
+    }
+  },
+  "firestore": {
+    "/service_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/ResearchServiceRequest" },
+      "description": "Requests for specialized writing, publication, and statistical analysis support"
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles collection"
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ResearchProject" },
+      "description": "Public research projects previews"
+    },
+    "/project_details/{projectId}": {
+      "schema": { "$ref": "#/entities/ProjectDetails" },
+      "description": "Protected/sensitive details for a project"
+    },
+    "/project_unlocks/{unlockId}": {
+      "schema": { "$ref": "#/entities/ProjectUnlock" },
+      "description": "Persistent project unlock records"
+    },
+    "/applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/ProjectApplication" },
+      "description": "Collaboration application documents"
+    }
+  }
+}

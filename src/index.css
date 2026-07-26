@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Arial", sans-serif;
+  --font-display: "Arial", sans-serif;
+  --font-mono: "Arial", sans-serif;
+  
+  --animate-spin-slow: spin 32s linear infinite;
+  
+  --color-brand-deep: #071426;
+  --color-brand-blue: #8B5CF6;
+  --color-brand-accent: #10B981;
+}
+
+/* Base Body and Element Arial Font Override */
+body, button, input, select, textarea, span, p, h1, h2, h3, h4, h5, h6, div, label, button, a, code, pre, .font-display, .font-mono, .font-sans {
+  font-family: "Arial", sans-serif !important;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: #0f172a;
+  background-color: #faf9fe;
+  background-image: 
+    radial-gradient(rgba(139, 92, 246, 0.03) 1.5px, transparent 1.5px),
+    radial-gradient(rgba(16, 185, 129, 0.015) 1.5px, transparent 1.5px);
+  background-size: 24px 24px, 40px 40px;
+  background-position: 0 0, 12px 12px;
+  overflow-x: hidden;
+}
+
+/* Premium Gradient Typography */
+.gradient-text {
+  background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 50%, #10b981 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-text-emerald {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f8fafc;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Glassmorphism Panel styles */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  box-shadow: 0 4px 30px rgba(139, 92, 246, 0.015);
+}
+
+.glass-panel-hover {
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.glass-panel-hover:hover {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(139, 92, 246, 0.25);
+  box-shadow: 0 12px 40px rgba(139, 92, 246, 0.05);
+  transform: translateY(-3px);
+}
+
+/* Interactive card effects */
+.interactive-card {
+  position: relative;
+  overflow: hidden;
+}
+.interactive-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), transparent 50%, rgba(16, 185, 129, 0.1));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.5;
+  transition: opacity 0.3s ease;
+}
+.interactive-card:hover::after {
+  opacity: 1;
+}
+
+/* Premium High-Tech Grid Overlay */
+.tech-grid {
+  background-image: 
+    linear-gradient(to right, rgba(139, 92, 246, 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(139, 92, 246, 0.02) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Micro animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+@keyframes pulse-slow {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 0.3; }
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 6s ease-in-out infinite;
+}
+
+/* Premium Button style */
+.btn-primary {
+  background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.btn-primary:hover {
+  background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+  box-shadow: 0 8px 25px rgba(139, 92, 246, 0.25);
+  transform: translateY(-1px);
+}
+
+

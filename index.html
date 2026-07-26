@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script>
+      // Prevent 'Still in CONNECTING state' and related InvalidStateError issues with WebSockets
+      (function() {
+        if (typeof window !== 'undefined' && window.WebSocket) {
+          const originalSend = window.WebSocket.prototype.send;
+          const patchedSend = function (data) {
+            if (this.readyState === 0) { // WebSocket.CONNECTING (0)
+              const handleOpen = () => {
+                try {
+                  if (this.readyState === 1) { // WebSocket.OPEN (1)
+                    originalSend.call(this, data);
+                  }
+                } catch (err) {
+                  console.warn('[WebSocket Patch] Deferred message send failed:', err);
+                }
+              };
+              this.addEventListener('open', handleOpen, { once: true });
+            } else {
+              try {
+                originalSend.call(this, data);
+              } catch (err) {
+                const errMsg = err && err.message || '';
+                const errName = err && err.name || '';
+                if (errName === 'InvalidStateError' || errMsg.includes('CONNECTING') || errMsg.includes('send')) {
+                  console.warn('[WebSocket Patch] Caught send error, deferring send on open event...');
+                  const handleOpenRetry = () => {
+                    try {
+                      if (this.readyState === 1) {
+                        originalSend.call(this, data);
+                      }
+                    } catch (retryErr) {
+                      console.warn('[WebSocket Patch] Deferred retry send failed:', retryErr);
+                    }
+                  };
+                  this.addEventListener('open', handleOpenRetry, { once: true });
+                } else {
+                  console.warn('[WebSocket Patch] Send call failed on non-ready socket:', err);
+                }
+              }
+            }
+          };
+          patchedSend.__patched = true;
+          window.WebSocket.prototype.send = patchedSend;
+        }
+      })();
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Celesté R&D - Scholarly Collaboration Portal</title>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
